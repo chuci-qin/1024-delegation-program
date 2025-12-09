@@ -137,5 +137,81 @@ pub enum DelegationInstruction {
     UpdateAdmin {
         new_admin: Pubkey,
     },
+
+    // ========================================================================
+    // Relayer 指令 - Admin/Relayer 代替用户签名
+    // ========================================================================
+
+    /// Relayer 版本的 CreateDelegation
+    /// 
+    /// Relayer 代替用户创建授权，用于用户只在 Solana/EVM 钱包签名的场景
+    /// 
+    /// Accounts:
+    /// 0. `[signer]` Admin/Relayer
+    /// 1. `[writable]` Delegation PDA
+    /// 2. `[writable]` DelegationUsage PDA
+    /// 3. `[]` DelegationConfig
+    /// 4. `[]` System Program
+    RelayerCreateDelegation {
+        /// 授权人钱包地址
+        owner: Pubkey,
+        /// 被授权人公钥
+        delegate: Pubkey,
+        /// 权限设置
+        permissions: DelegationPermissions,
+        /// 限制设置
+        limits: DelegationLimits,
+        /// 过期时间 (Unix timestamp, 0=永不过期)
+        expires_at: i64,
+        /// 标签 (最多 32 字节)
+        label: [u8; 32],
+    },
+
+    /// Relayer 版本的 UpdateDelegation
+    /// 
+    /// Accounts:
+    /// 0. `[signer]` Admin/Relayer
+    /// 1. `[writable]` Delegation PDA
+    /// 2. `[]` DelegationConfig
+    RelayerUpdateDelegation {
+        /// 授权人钱包地址
+        owner: Pubkey,
+        /// 被授权人公钥
+        delegate: Pubkey,
+        /// 新的权限 (None=不变)
+        permissions: Option<DelegationPermissions>,
+        /// 新的限制 (None=不变)
+        limits: Option<DelegationLimits>,
+        /// 新的过期时间 (None=不变)
+        expires_at: Option<i64>,
+    },
+
+    /// Relayer 版本的 RevokeDelegation
+    /// 
+    /// Accounts:
+    /// 0. `[signer]` Admin/Relayer
+    /// 1. `[writable]` Delegation PDA
+    /// 2. `[writable]` DelegationConfig
+    RelayerRevokeDelegation {
+        /// 授权人钱包地址
+        owner: Pubkey,
+        /// 被授权人公钥
+        delegate: Pubkey,
+    },
+
+    /// Relayer 版本的 ReactivateDelegation
+    /// 
+    /// Accounts:
+    /// 0. `[signer]` Admin/Relayer
+    /// 1. `[writable]` Delegation PDA
+    /// 2. `[writable]` DelegationConfig
+    RelayerReactivateDelegation {
+        /// 授权人钱包地址
+        owner: Pubkey,
+        /// 被授权人公钥
+        delegate: Pubkey,
+        /// 新的过期时间
+        expires_at: i64,
+    },
 }
 
